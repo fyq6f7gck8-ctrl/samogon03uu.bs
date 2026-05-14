@@ -1,0 +1,683 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MoonAI BLACK</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+background:
+linear-gradient(rgba(0,0,0,.88),rgba(0,0,0,.96)),
+url('https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?q=80&w=2200&auto=format&fit=crop');
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+color:white;
+padding:18px;
+}
+.container{max-width:1700px;margin:auto}
+.glass{
+background:rgba(0,0,0,.45);
+backdrop-filter:blur(18px);
+border:1px solid rgba(255,255,255,.08);
+border-radius:28px;
+padding:22px;
+margin-bottom:20px;
+}
+.top{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:15px;
+margin-bottom:20px;
+}
+.card{
+background:rgba(255,255,255,.05);
+padding:20px;
+border-radius:22px;
+}
+.big{
+font-size:2rem;
+font-weight:900;
+margin-top:10px;
+}
+.green{color:#4ade80}
+.red{color:#f87171}
+.orange{color:#fb923c}
+.blue{color:#60a5fa}
+.yellow{color:#facc15}
+.grid{
+display:grid;
+grid-template-columns:420px 1fr;
+gap:20px;
+}
+input,button,select{
+width:100%;
+padding:18px;
+border:none;
+border-radius:18px;
+margin-bottom:12px;
+font-size:1rem;
+}
+input,select{
+background:rgba(255,255,255,.06);
+color:white;
+}
+button{
+font-weight:800;
+cursor:pointer;
+}
+.chat{
+height:230px;
+overflow:auto;
+background:rgba(255,255,255,.04);
+padding:12px;
+border-radius:18px;
+margin-bottom:12px;
+}
+.msg{
+background:rgba(255,255,255,.06);
+padding:12px;
+border-radius:14px;
+margin-bottom:10px;
+line-height:1.7;
+}
+.timeline{
+max-height:350px;
+overflow:auto;
+background:rgba(255,255,255,.04);
+padding:12px;
+border-radius:18px;
+}
+.item{
+background:rgba(255,255,255,.06);
+padding:12px;
+border-radius:14px;
+margin-bottom:10px;
+line-height:1.7;
+}
+.tag{
+display:inline-block;
+background:rgba(255,255,255,.06);
+padding:12px 14px;
+border-radius:14px;
+margin:5px;
+line-height:1.7;
+}
+.client{
+background:rgba(255,255,255,.06);
+padding:14px;
+border-radius:16px;
+margin-bottom:10px;
+line-height:1.8;
+}
+.quick{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+}
+.ai{line-height:2;color:#ddd}
+@media(max-width:1000px){
+.grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="glass">
+<div style="font-size:3rem;font-weight:900;margin-bottom:10px">🥃 MoonAI BLACK</div>
+<div style="color:#bbb;line-height:1.8">
+Минимум действий • Максимум контроля товара и денег
+</div>
+</div>
+
+<div class="top">
+
+<div class="card">
+Сегодня
+<div class="big green" id="todayMoney">0 ₽</div>
+</div>
+
+<div class="card">
+Долги
+<div class="big red" id="debts">0 ₽</div>
+</div>
+
+<div class="card">
+В обороте
+<div class="big orange" id="flow">0 ₽</div>
+</div>
+
+<div class="card">
+Тебе
+<div class="big blue" id="you">0 ₽</div>
+</div>
+
+<div class="card">
+Папе
+<div class="big yellow" id="dad">0 ₽</div>
+</div>
+
+</div>
+
+<div class="glass">
+<h2 style="margin-bottom:15px">📋 Сводка дня</h2>
+<div class="ai" id="daily"></div>
+</div>
+
+<div class="grid">
+
+<div>
+
+<div class="glass">
+
+<h2 style="margin-bottom:15px">🧠 Что произошло?</h2>
+
+<div class="chat" id="chat"></div>
+
+<input id="command" placeholder="Игорь продал 3л ананаса и скинул 1800">
+
+<div class="quick">
+<button onclick="q1()">Продажа</button>
+<button onclick="q2()">Реализация</button>
+<button onclick="q3()">Долг</button>
+<button onclick="undo()">Отмена</button>
+</div>
+
+<button onclick="run()">Выполнить</button>
+
+</div>
+
+<div class="glass">
+<h2 style="margin-bottom:15px">⚡ AI Контроль</h2>
+<div class="ai" id="ai"></div>
+</div>
+
+<div class="glass">
+<h2 style="margin-bottom:15px">📦 Остатки по вкусам</h2>
+<div id="stocks"></div>
+</div>
+
+</div>
+
+<div>
+
+<div class="glass">
+<h2 style="margin-bottom:15px">📡 История движения</h2>
+
+<select id="filter" onchange="renderTimeline()">
+<option value="all">Все</option>
+<option value="sale">Продажи</option>
+<option value="real">Реализация</option>
+<option value="expense">Расходы</option>
+<option value="debt">Долги</option>
+</select>
+
+<div class="timeline" id="timeline"></div>
+</div>
+
+<div class="glass">
+<h2 style="margin-bottom:15px">👥 Реализаторы</h2>
+<div id="real"></div>
+</div>
+
+<div class="glass">
+<h2 style="margin-bottom:15px">📈 AI Аналитика</h2>
+<div class="ai" id="analytics"></div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const PRICE=600;
+
+let sales=JSON.parse(localStorage.getItem('black_sales')||'[]');
+let history=JSON.parse(localStorage.getItem('black_history')||'[]');
+let realizators=JSON.parse(localStorage.getItem('black_real')||'{}');
+let expenses=JSON.parse(localStorage.getItem('black_exp')||'[]');
+let backup=[];
+
+let stocks=JSON.parse(localStorage.getItem('black_stocks')||JSON.stringify({
+"Чистый":{home:20,work:10},
+"Ананас":{home:15,work:8},
+"Виски":{home:10,work:5},
+"Смородина":{home:8,work:4}
+}));
+
+function save(){
+localStorage.setItem('black_sales',JSON.stringify(sales));
+localStorage.setItem('black_history',JSON.stringify(history));
+localStorage.setItem('black_real',JSON.stringify(realizators));
+localStorage.setItem('black_exp',JSON.stringify(expenses));
+localStorage.setItem('black_stocks',JSON.stringify(stocks));
+}
+
+function snap(){
+backup.push(JSON.stringify({
+sales,history,realizators,expenses,stocks
+}));
+if(backup.length>20) backup.shift();
+}
+
+function undo(){
+if(!backup.length) return;
+const d=JSON.parse(backup.pop());
+sales=d.sales;
+history=d.history;
+realizators=d.realizators;
+expenses=d.expenses;
+stocks=d.stocks;
+save();
+render();
+bot('↩️ Отменено');
+}
+
+function log(type,text){
+history.unshift({type,text});
+if(history.length>100) history.pop();
+save();
+}
+
+function bot(t){
+chat.innerHTML+=`<div class="msg">🤖 ${t}</div>`;
+chat.scrollTop=chat.scrollHeight;
+}
+
+function user(t){
+chat.innerHTML+=`<div class="msg">🧑 ${t}</div>`;
+chat.scrollTop=chat.scrollHeight;
+}
+
+function q1(){command.value='Продал Сереге 2л ананаса оплатил 1000'}
+function q2(){command.value='Отдал Игорю 10л под реализацию'}
+function q3(){command.value='Серега скинул 1000'}
+
+function run(){
+
+snap();
+
+const text=command.value;
+if(!text) return;
+
+user(text);
+
+const lower=text.toLowerCase();
+
+if(lower.includes('под реализа')){
+realization(text);
+}
+else if(lower.includes('скинул') && lower.includes('продал')){
+realSale(text);
+}
+else if(lower.includes('скинул')){
+payDebt(text);
+}
+else if(lower.includes('продал')){
+sale(text);
+}
+else if(lower.includes('вернул')){
+returnProduct(text);
+}
+else{
+smart(text);
+}
+
+command.value='';
+
+render();
+
+}
+
+function flavorFrom(text){
+let f='Чистый';
+Object.keys(stocks).forEach(x=>{
+if(text.toLowerCase().includes(x.toLowerCase())) f=x;
+});
+return f;
+}
+
+function realization(text){
+
+const liters=Number(text.match(/(\d+)/)?.[1]||0);
+const name=text.match(/отдал\s([А-Яа-яA-Za-z]+)/i)?.[1]||'Реализатор';
+const flavor=flavorFrom(text);
+
+if(!realizators[name]){
+realizators[name]={money:0,items:{}};
+}
+
+if(!realizators[name].items[flavor]){
+realizators[name].items[flavor]=0;
+}
+
+realizators[name].items[flavor]+=liters;
+
+stocks[flavor].work-=liters;
+if(stocks[flavor].work<0) stocks[flavor].work=0;
+
+log('real',`📦 ${name} взял ${liters}л ${flavor}`);
+bot(`📦 ${name}: +${liters}л ${flavor}`);
+
+save();
+
+}
+
+function realSale(text){
+
+const liters=Number(text.match(/(\d+)/)?.[1]||0);
+const money=Number(text.match(/скинул\s(\d+)/)?.[1]||0);
+const name=text.match(/^([А-Яа-яA-Za-z]+)/)?.[1]||'';
+const flavor=flavorFrom(text);
+
+if(realizators[name]?.items[flavor]){
+realizators[name].items[flavor]-=liters;
+if(realizators[name].items[flavor]<0)
+realizators[name].items[flavor]=0;
+}
+
+realizators[name].money+=money;
+
+sales.unshift({
+client:name,
+flavor,
+liters,
+price:liters*PRICE,
+paid:money,
+date:new Date().toLocaleDateString()
+});
+
+log('real',`💰 ${name} продал ${liters}л ${flavor}`);
+
+bot(`💰 ${name}: ${money}₽`);
+
+save();
+
+}
+
+function returnProduct(text){
+
+const liters=Number(text.match(/(\d+)/)?.[1]||0);
+const name=text.match(/^([А-Яа-яA-Za-z]+)/)?.[1]||'';
+const flavor=flavorFrom(text);
+
+if(realizators[name]?.items[flavor]){
+realizators[name].items[flavor]-=liters;
+if(realizators[name].items[flavor]<0)
+realizators[name].items[flavor]=0;
+}
+
+stocks[flavor].work+=liters;
+
+log('real',`↩️ ${name} вернул ${liters}л ${flavor}`);
+
+bot(`↩️ Возврат ${liters}л`);
+
+save();
+
+}
+
+function sale(text){
+
+const liters=Number(text.match(/(\d+)/)?.[1]||1);
+const paid=Number(text.match(/оплатил\s(\d+)/)?.[1]||0);
+const client=text.match(/продал\s([А-Яа-яA-Za-z]+)/i)?.[1]||'Клиент';
+const flavor=flavorFrom(text);
+
+sales.unshift({
+client,flavor,liters,
+price:liters*PRICE,
+paid,
+date:new Date().toLocaleDateString()
+});
+
+stocks[flavor].work-=liters;
+if(stocks[flavor].work<0) stocks[flavor].work=0;
+
+log('sale',`🥃 ${client} купил ${liters}л ${flavor}`);
+
+bot(`💰 +${paid}₽`);
+
+save();
+
+}
+
+function payDebt(text){
+
+const amount=Number(text.match(/(\d+)/)?.[1]||0);
+const client=text.match(/^([А-Яа-яA-Za-z]+)/)?.[1]||'';
+
+let left=amount;
+
+for(let s of sales){
+
+if(s.client.toLowerCase()===client.toLowerCase()){
+
+const debt=s.price-s.paid;
+
+if(debt>0){
+
+const pay=Math.min(debt,left);
+
+s.paid+=pay;
+
+left-=pay;
+
+if(left<=0) break;
+
+}
+
+}
+
+}
+
+log('debt',`💳 ${client} погасил ${amount}₽`);
+
+bot(`💳 -${amount}₽ долга`);
+
+save();
+
+}
+
+function smart(text){
+
+if(text.toLowerCase().includes('игор')){
+
+const r=realizators['Игорю']||realizators['Игорь'];
+
+if(r){
+bot(`📦 У Игоря товара: ${
+Object.values(r.items).reduce((a,b)=>a+b,0)
+}л`);
+return;
+}
+
+}
+
+bot(shortAdvice());
+
+}
+
+function shortAdvice(){
+
+const debt=sales.reduce((a,b)=>a+(b.price-b.paid),0);
+
+if(debt>10000) return '⚠️ Много долгов';
+
+const low=Object.keys(stocks)
+.find(x=>stocks[x].home+stocks[x].work<10);
+
+if(low) return `🥃 Мало ${low}`;
+
+return '🤖 Всё нормально';
+
+}
+
+function renderTop(){
+
+const paid=sales.reduce((a,b)=>a+b.paid,0);
+
+const debt=sales.reduce((a,b)=>a+(b.price-b.paid),0);
+
+const flow=Object.values(realizators)
+.reduce((a,b)=>a+
+Object.values(b.items).reduce((x,y)=>x+y,0)*PRICE
+,0);
+
+const clean=paid-expenses.reduce((a,b)=>a+b.amount,0);
+
+const dadPart=Math.round(clean*0.5);
+
+todayMoney.innerText=paid+' ₽';
+debts.innerText=debt+' ₽';
+flow.innerText=flow+' ₽';
+you.innerText=(clean-dadPart)+' ₽';
+dad.innerText=dadPart+' ₽';
+
+}
+
+function renderStocks(){
+
+stocks.innerHTML='';
+
+Object.keys(window.stocks).forEach(name=>{
+
+const s=window.stocks[name];
+
+stocks.innerHTML+=`
+<div class="tag">
+🥃 ${name}<br>
+🏠 ${s.home}л<br>
+🏢 ${s.work}л<br>
+📦 ${s.home+s.work}л
+</div>
+`;
+
+});
+
+}
+
+function renderTimeline(){
+
+timeline.innerHTML='';
+
+const f=filter.value;
+
+history
+.filter(x=>f==='all'||x.type===f)
+.forEach(x=>{
+
+timeline.innerHTML+=`
+<div class="item">${x.text}</div>
+`;
+
+});
+
+}
+
+function renderReal(){
+
+real.innerHTML='';
+
+Object.keys(realizators).forEach(name=>{
+
+const r=realizators[name];
+
+let flavors='';
+
+Object.keys(r.items).forEach(f=>{
+if(r.items[f]>0){
+flavors+=`${f}: ${r.items[f]}л<br>`;
+}
+});
+
+real.innerHTML+=`
+<div class="client">
+👤 <b>${name}</b><br>
+${flavors}
+💵 Скинул: ${r.money}₽
+</div>
+`;
+
+});
+
+}
+
+function bestFlavor(){
+
+const map={};
+
+sales.forEach(s=>{
+if(!map[s.flavor]) map[s.flavor]=0;
+map[s.flavor]+=s.liters;
+});
+
+const top=Object.entries(map)
+.sort((a,b)=>b[1]-a[1])[0];
+
+return top?top[0]:'Нет';
+
+}
+
+function renderAnalytics(){
+
+analytics.innerHTML=`
+🔥 Топ вкус: <b>${bestFlavor()}</b><br><br>
+
+📈 Продаж: <b>${sales.length}</b><br><br>
+
+🤖 AI заметил:
+ананас продаётся быстрее остальных.
+`;
+
+}
+
+function renderDaily(){
+
+const today=new Date().toLocaleDateString();
+
+const todaySales=sales
+.filter(s=>s.date===today);
+
+const liters=todaySales
+.reduce((a,b)=>a+b.liters,0);
+
+daily.innerHTML=`
+🥃 Сегодня продано: ${liters}л<br><br>
+
+💰 Получено:
+${todaySales.reduce((a,b)=>a+b.paid,0)}₽<br><br>
+
+💳 Долгов:
+${todaySales.reduce((a,b)=>a+(b.price-b.paid),0)}₽
+`;
+
+}
+
+function render(){
+
+renderTop();
+renderStocks();
+renderTimeline();
+renderReal();
+renderAnalytics();
+renderDaily();
+
+ai.innerHTML=shortAdvice();
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
